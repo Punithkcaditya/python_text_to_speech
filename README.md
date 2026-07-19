@@ -1,3 +1,13 @@
+---
+title: Notes To Audio
+emoji: 🎧
+colorFrom: blue
+colorTo: indigo
+sdk: docker
+app_port: 7860
+pinned: false
+---
+
 # Notes To Audio
 
 Paste answers from Claude or ChatGPT, get a single MP3 to listen to while revising.
