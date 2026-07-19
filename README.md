@@ -19,16 +19,25 @@ There are two ways to use this project:
 
 ## Install
 
-```bash
+This project uses a virtual environment in `.venv`. Create it once:
+
+```powershell
 cd D:\july18\python_text_to_speech
-pip install -r requirements.txt
+python -m venv .venv
+.venv\Scripts\python.exe -m pip install -r requirements.txt
 ```
 
 ## Web UI
 
-```bash
-python web_app.py
+Double click `start.bat`, or run:
+
+```powershell
+.venv\Scripts\python.exe web_app.py
 ```
+
+Plain `python web_app.py` only works if the virtual environment is active
+(`.venv\Scripts\Activate.ps1`). Otherwise you get `ModuleNotFoundError: No module named 'flask'`,
+because Flask is installed inside `.venv` and not in the system Python.
 
 Open <http://127.0.0.1:5000>, paste your notes, pick a voice, click **Generate audio**
 (or press Ctrl+Enter). You can play the result in the page or download it.
