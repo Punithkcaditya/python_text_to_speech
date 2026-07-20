@@ -82,6 +82,7 @@ def convert():
     return jsonify(
         file_name=file_name,
         url=f"/audio/{file_name}",
+        download_url=f"/download/{file_name}",
         parts=len(chunks),
         characters=len(cleaned),
     )
@@ -89,7 +90,18 @@ def convert():
 
 @app.get("/audio/<path:file_name>")
 def audio(file_name: str):
+    """Serve audio for in-page playback, which needs inline range requests."""
     return send_from_directory(OUTPUT_DIR, file_name)
+
+
+@app.get("/download/<path:file_name>")
+def download(file_name: str):
+    """Serve audio as a file save.
+
+    Mobile browsers ignore the HTML download attribute and just play the file
+    inline, so force a save with a Content-Disposition attachment header.
+    """
+    return send_from_directory(OUTPUT_DIR, file_name, as_attachment=True)
 
 
 if __name__ == "__main__":

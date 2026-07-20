@@ -131,7 +131,7 @@ async function generate() {
     if (!res.ok) throw new Error(data.error || "Something went wrong.");
 
     $("player").src = data.url;
-    $("download").href = data.url;
+    $("download").href = data.download_url;
     $("download").setAttribute("download", data.file_name);
     $("meta").textContent = `${data.characters.toLocaleString()} characters, ${data.parts} chunk(s)`;
     result.style.display = "block";
