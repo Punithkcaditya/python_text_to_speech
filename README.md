@@ -66,9 +66,12 @@ interview_notes_part_01.mp3
 interview_notes_part_02.mp3
 ```
 
-Options: `--slow`, `--lang hi`, `--keep-code`, `--max-chars`.
+Options: `--slow`, `--lang hi`, `--skip-code`, `--max-chars`.
 
-By default code blocks are removed, because code sounds confusing when read aloud.
+By default everything is read aloud, including text inside code blocks, so pasted
+diagrams and flows are not lost. Diagram-drawing glyphs (arrows, box lines, bullets)
+are stripped so they do not get mispronounced or skipped. Pass `--skip-code` (or tick
+"Skip code blocks" in the web UI) to drop fenced code blocks entirely instead.
 
 ## Hosting
 

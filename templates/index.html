@@ -78,7 +78,7 @@
       </div>
       <div class="checks">
         <label><input type="checkbox" id="slow"> Slow speed</label>
-        <label><input type="checkbox" id="keep_code"> Read code blocks</label>
+        <label><input type="checkbox" id="skip_code"> Skip code blocks</label>
       </div>
     </div>
 
@@ -123,7 +123,7 @@ async function generate() {
         name: $("name").value,
         voice: $("voice").value,
         slow: $("slow").checked,
-        keep_code: $("keep_code").checked,
+        skip_code: $("skip_code").checked,
       }),
     });
 

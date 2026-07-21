@@ -3,15 +3,30 @@ from pathlib import Path
 import re
 
 
-def clean_chatgpt_text(raw_text: str, keep_code: bool) -> str:
-    """Make copied ChatGPT notes sound better when read aloud."""
+# Glyphs used to draw flow diagrams and arrows. They read badly aloud (or get
+# skipped by the TTS engine), so strip them but keep the words around them.
+#   arrows U+2190-21FF, box drawing U+2500-257F, block/shape U+2580-25FF
+_DIAGRAM_CHARS = re.compile(r"[←-⇿─-╿▀-◿]")
+
+
+def clean_chatgpt_text(raw_text: str, skip_code: bool = False) -> str:
+    """Make copied ChatGPT/Claude notes sound better when read aloud."""
     text = raw_text.replace("\r\n", "\n")
 
-    if keep_code:
-        text = re.sub(r"```\w*", " Code example starts. ", text)
-        text = text.replace("```", " Code example ends. ")
+    if skip_code:
+        # Opt-in: drop fenced blocks entirely, for people pasting real code.
+        text = re.sub(r"```.*?```", " Code example skipped. ", text, flags=re.DOTALL)
     else:
-        text = re.sub(r"```.*?```", " Code example removed. ", text, flags=re.DOTALL)
+        # Default: keep what is inside the fences, just remove the ``` markers,
+        # so diagrams and flows pasted in code blocks still get read aloud.
+        text = re.sub(r"```[^\n`]*\n?", "", text)
+        text = text.replace("```", "")
+
+    # Drop diagram glyphs, then collapse ascii dash/underscore rules like ---- .
+    text = _DIAGRAM_CHARS.sub(" ", text)
+    text = re.sub(r"[-_]{2,}", " ", text)
+    # Remove ascii pipes used as flow connectors (a lone "|"), but keep "a|b".
+    text = re.sub(r"(?m)(^|(?<=\s))\|(?=\s|$)", " ", text)
 
     replacements = {
         "**": "",
@@ -19,12 +34,15 @@ def clean_chatgpt_text(raw_text: str, keep_code: bool) -> str:
         "*": "",
         "`": "",
         "#": "",
-        "- ": "",
         "•": "",
     }
 
     for old, new in replacements.items():
         text = text.replace(old, new)
+
+    # Remove list-marker hyphens at the start of a line, but keep hyphens inside
+    # words like "auth-service" or "well-known".
+    text = re.sub(r"(?m)^[ \t]*-[ \t]+", "", text)
 
     text = re.sub(r"\bQ\s*[:.-]", "Question: ", text, flags=re.IGNORECASE)
     text = re.sub(r"\bA\s*[:.-]", "Answer: ", text, flags=re.IGNORECASE)
@@ -113,9 +131,9 @@ def build_parser() -> ArgumentParser:
     )
     parser.add_argument("--slow", action="store_true", help="Use slower speech speed.")
     parser.add_argument(
-        "--keep-code",
+        "--skip-code",
         action="store_true",
-        help="Read code blocks aloud instead of removing them.",
+        help="Skip code blocks instead of reading their contents aloud.",
     )
     parser.add_argument(
         "--max-chars",
@@ -134,7 +152,7 @@ def main() -> None:
         raise SystemExit(f"Input file not found: {input_path}")
 
     raw_text = input_path.read_text(encoding="utf-8")
-    cleaned_text = clean_chatgpt_text(raw_text, keep_code=args.keep_code)
+    cleaned_text = clean_chatgpt_text(raw_text, skip_code=args.skip_code)
 
     if not cleaned_text:
         raise SystemExit("No readable text found in the input file.")

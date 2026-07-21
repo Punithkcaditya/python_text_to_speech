@@ -58,7 +58,7 @@ def convert():
     if not raw_text:
         return jsonify(error="Paste some text first."), 400
 
-    cleaned = clean_chatgpt_text(raw_text, keep_code=bool(data.get("keep_code")))
+    cleaned = clean_chatgpt_text(raw_text, skip_code=bool(data.get("skip_code")))
     if not cleaned:
         return jsonify(error="No readable text found after cleaning."), 400
 
